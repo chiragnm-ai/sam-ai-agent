@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sam — Your AI WhatsApp Business Development Manager</title>
+<meta name="description" content="Sam is a 24/7 AI agent on WhatsApp that qualifies leads, knows your entire product catalogue, and never calls in sick. Deploy in 5 minutes." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<!-- Clash Display via CDN -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg-deepest: #050510;
+    --bg-deep: #0a0a1a;
+    --bg-card: rgba(255,255,255,0.04);
+    --bg-card-hover: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border-glow: rgba(99,102,241,0.4);
+    --indigo: #6366f1;
+    --indigo-bright: #818cf8;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --green-wa: #25D366;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-dim: #475569;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-deepest);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  h1,h2,h3,h4,h5 { font-family: 'Clash Display', 'Barlow', sans-serif; font-weight: 700; }
+  .stat-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: .02em; }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: .45;
+  }
+
+  /* ─── ANIMATED GRADIENT BG ─── */
+  .hero-bg {
+    position: absolute; inset: 0; overflow: hidden; z-index: 0;
+  }
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    width: 900px; height: 900px;
+    top: -300px; left: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse, rgba(99,102,241,0.18) 0%, rgba(139,92,246,0.10) 40%, transparent 70%);
+    animation: pulse-glow 8s ease-in-out infinite alternate;
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    bottom: -200px; right: -100px;
+    background: radial-gradient(ellipse, rgba(34,211,238,0.10) 0%, transparent 70%);
+    animation: pulse-glow 10s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes pulse-glow {
+    from { transform: translateX(-50%) scale(1); opacity: .8; }
+    to   { transform: translateX(-50%) scale(1.15); opacity: 1; }
+  }
+
+  /* ─── GRID LINES ─── */
+  .grid-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 100%);
+  }
+
+  /* ─── GLASS CARD ─── */
+  .glass {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .glass-hover {
+    transition: background .3s, border-color .3s, transform .3s, box-shadow .3s;
+  }
+  .glass-hover:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-glow);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(99,102,241,0.15);
+  }
+
+  /* ─── BADGE ─── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 100px;
+    background: rgba(99,102,241,0.12);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: var(--indigo-bright);
+  }
+
+  /* ─── GRADIENT TEXT ─── */
+  .grad-text {
+    background: linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 40%, #818cf8 70%, #22d3ee 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .grad-green {
+    background: linear-gradient(135deg, #6ee7b7 0%, #34d399 50%, #25D366 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ─── BUTTON ─── */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 32px; border-radius: 100px;
+    font-family: 'Clash Display', 'Barlow', sans-serif; font-weight: 600; font-size: 15px;
+    background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+    color: white; border: none; cursor: pointer;
+    box-shadow: 0 0 0 0 rgba(99,102,241,0.4);
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 30px rgba(99,102,241,0.45), 0 0 0 1px rgba(99,102,241,0.3);
+  }
+  .btn-wa {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 32px; border-radius: 100px;
+    font-family: 'Clash Display', 'Barlow', sans-serif; font-weight: 600; font-size: 15px;
+    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    color: white; border: none; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(37,211,102,0.3);
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+  }
+  .btn-wa:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(37,211,102,0.45);
+  }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px; border-radius: 100px;
+    font-family: 'Clash Display', 'Barlow', sans-serif; font-weight: 600; font-size: 15px;
+    background: transparent;
+    color: var(--text-secondary); border: 1px solid var(--border);
+    cursor: pointer; transition: all .2s; text-decoration: none;
+  }
+  .btn-ghost:hover { color: white; border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 0 24px;
+    height: 64px; display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    background: rgba(5,5,16,0.7);
+    border-bottom: 1px solid var(--border);
+    transition: background .3s;
+  }
+  .nav-logo {
+    font-family: 'Clash Display', 'Barlow', sans-serif; font-weight: 700; font-size: 22px;
+    background: linear-gradient(135deg, white 0%, var(--indigo-bright) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ─── SECTIONS ─── */
+  section { position: relative; }
+  .section-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  .wa-phone {
+    background: #111b21;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    overflow: hidden;
+    max-width: 360px;
+    width: 100%;
+  }
+  .wa-header {
+    background: #1f2c34;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .wa-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Clash Display', sans-serif; font-weight: 700; font-size: 16px; color: white;
+    flex-shrink: 0;
+  }
+  .wa-online { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--green-wa); }
+  .wa-online-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-wa); display: inline-block; }
+  .wa-body {
+    padding: 16px; background: #0d1117;
+    height: 480px;
+    display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .wa-body::-webkit-scrollbar { width: 4px; }
+  .wa-body::-webkit-scrollbar-track { background: transparent; }
+  .wa-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  .wa-date { text-align: center; font-size: 11px; color: #8696a0; background: rgba(134,150,160,0.1); border-radius: 8px; padding: 3px 10px; align-self: center; flex-shrink: 0; }
+  .bubble {
+    max-width: 82%; padding: 8px 12px; border-radius: 8px;
+    font-size: 13.5px; line-height: 1.5; position: relative; flex-shrink: 0;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .bubble.visible { opacity: 1; transform: none; }
+  .bubble-in { background: #1f2c34; color: #e9edef; align-self: flex-start; border-bottom-left-radius: 2px; }
+  .bubble-out { background: #005c4b; color: #e9edef; align-self: flex-end; border-bottom-right-radius: 2px; }
+  .bubble-time { font-size: 10px; color: #8696a0; margin-top: 3px; display: block; text-align: right; }
+  .bubble-in .bubble-time { text-align: left; }
+
+  /* Typing indicator bubble */
+  .typing-bubble {
+    background: #1f2c34; border-radius: 8px; border-bottom-left-radius: 2px;
+    padding: 10px 14px; align-self: flex-start; flex-shrink: 0;
+    display: none; align-items: center; gap: 5px;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .typing-bubble.visible { opacity: 1; transform: none; }
+  .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: typing-bounce 1.2s ease-in-out infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes typing-bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+  /* Replay button */
+  .replay-btn {
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+    margin: 8px auto 0; padding: 8px 20px; border-radius: 100px;
+    background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);
+    color: var(--indigo-bright); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s; flex-shrink: 0;
+  }
+  .replay-btn:hover { background: rgba(99,102,241,0.22); }
+
+  /* ─── COMPARISON TABLE ─── */
+  .comp-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+  .comp-cell {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    display: flex; align-items: center;
+  }
+  .comp-cell:not(:last-child) { border-right: 1px solid var(--border); }
+  .comp-winner { background: rgba(99,102,241,0.06); }
+  .comp-loser { color: var(--text-dim); text-decoration: line-through; }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  /* Visible by default. JS adds .js-ready to body to opt-in to animation
+     only when IntersectionObserver confirms it can actually fire. */
+  .reveal { opacity: 1; transform: none; }
+  body.js-ready .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  body.js-ready .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ─── STAT COUNTER ─── */
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: .03em;
+  }
+
+  /* ─── FEATURE ICON ─── */
+  .feat-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(99,102,241,0.12);
+    border: 1px solid rgba(99,102,241,0.2);
+    flex-shrink: 0;
+  }
+
+  /* ─── UPLOAD ZONE ─── */
+  .upload-zone {
+    border: 2px dashed rgba(99,102,241,0.3);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    background: rgba(99,102,241,0.04);
+    transition: border-color .3s, background .3s;
+    cursor: pointer;
+  }
+  .upload-zone:hover {
+    border-color: rgba(99,102,241,0.6);
+    background: rgba(99,102,241,0.08);
+  }
+
+  /* ─── KNOWLEDGE PILL ─── */
+  .k-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 100px;
+    font-size: 13px; font-weight: 500;
+    background: rgba(52,211,153,0.08);
+    border: 1px solid rgba(52,211,153,0.2);
+    color: var(--green);
+    animation: float-pill 6s ease-in-out infinite;
+  }
+  .k-pill:nth-child(2) { animation-delay: -2s; }
+  .k-pill:nth-child(3) { animation-delay: -4s; }
+  @keyframes float-pill { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* ─── PLAN CARD ─── */
+  .plan-card {
+    border-radius: 24px;
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .plan-card-sam {
+    background: linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(139,92,246,0.1) 100%);
+    border: 1px solid rgba(99,102,241,0.4);
+    box-shadow: 0 0 60px rgba(99,102,241,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .plan-card-human {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  /* ─── SCROLL INDICATOR ─── */
+  .scroll-down {
+    width: 28px; height: 44px; border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex; justify-content: center; padding-top: 6px;
+  }
+  .scroll-down::after {
+    content: '';
+    width: 4px; height: 8px; border-radius: 2px;
+    background: white; opacity: .6;
+    animation: scroll-bounce 2s ease-in-out infinite;
+  }
+  @keyframes scroll-bounce { 0%,100% { transform: translateY(0); opacity: .6; } 60% { transform: translateY(8px); opacity: 0; } }
+
+  /* ─── GLOW LINE ─── */
+  .glow-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(99,102,241,0.5) 30%, rgba(139,92,246,0.5) 70%, transparent 100%);
+  }
+
+  /* ─── TICKER ─── */
+  .ticker-wrap { overflow: hidden; white-space: nowrap; }
+  .ticker {
+    display: inline-flex; gap: 48px;
+    animation: ticker 20s linear infinite;
+  }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ─── CTA SECTION ─── */
+  .cta-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%);
+    left: 50%; top: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* mobile tweaks */
+  @media (max-width: 768px) {
+    .comp-row { grid-template-columns: 1fr; }
+    .comp-cell:not(:last-child) { border-right: none; }
+    .stat-num { font-size: 36px; }
+    .plan-card { padding: 28px 24px; }
+  }
+
+  /* ─── CHECKLIST ─── */
+  .check-item { display: flex; align-items: flex-start; gap: 12px; }
+  .check-icon { width: 20px; height: 20px; border-radius: 50%; background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+
+  /* ─── STEP CIRCLE ─── */
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Clash Display', sans-serif; font-weight: 800; font-size: 14px; color: white;
+    flex-shrink: 0;
+  }
+
+  /* ─── PULSE DOT ─── */
+  .pulse-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--green-wa);
+    box-shadow: 0 0 0 0 rgba(37,211,102,0.7);
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.6); }
+    70% { box-shadow: 0 0 0 10px rgba(37,211,102,0); }
+    100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAV
+════════════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">sam.</div>
+  <div class="hidden md:flex items-center gap-6 text-sm font-medium" style="color:var(--text-secondary)">
+    <a href="#knowledge" class="hover:text-white transition-colors">How It Works</a>
+    <a href="#demo" class="hover:text-white transition-colors">Demo</a>
+    <a href="#features" class="hover:text-white transition-colors">Features</a>
+    <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+  </div>
+  <a href="#deploy" class="btn-primary" style="padding:10px 22px;font-size:13px">
+    <span>Deploy Now</span>
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════ -->
+<section style="min-height:100vh;display:flex;align-items:center;padding-top:64px">
+  <div class="hero-bg"></div>
+  <div class="grid-bg"></div>
+  <div class="section-inner" style="position:relative;z-index:1;padding-top:80px;padding-bottom:80px;width:100%">
+
+    <!-- Ticker bar -->
+    <div class="ticker-wrap mb-12" style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0;margin-bottom:64px">
+      <div class="ticker" style="font-size:12px;letter-spacing:.08em;color:var(--text-dim);font-weight:500">
+        <span>✦ NEVER MISSES A LEAD</span>
+        <span>✦ 24/7 ON WHATSAPP</span>
+        <span>✦ SPEAKS 40+ LANGUAGES</span>
+        <span>✦ QUALIFIES BEFORE YOU CLOSE</span>
+        <span>✦ DEPLOYS IN 5 MINUTES</span>
+        <span>✦ KNOWS YOUR ENTIRE CATALOGUE</span>
+        <span>✦ NEVER MISSES A LEAD</span>
+        <span>✦ 24/7 ON WHATSAPP</span>
+        <span>✦ SPEAKS 40+ LANGUAGES</span>
+        <span>✦ QUALIFIES BEFORE YOU CLOSE</span>
+        <span>✦ DEPLOYS IN 5 MINUTES</span>
+        <span>✦ KNOWS YOUR ENTIRE CATALOGUE</span>
+      </div>
+    </div>
+
+    <div class="text-center" style="max-width:900px;margin:0 auto">
+      <div class="badge mb-8" style="margin:0 auto 32px">
+        <span class="pulse-dot"></span>
+        Agentic AI · WhatsApp-Native · Live Now
+      </div>
+
+      <h1 style="font-size:clamp(42px,7vw,88px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-bottom:28px">
+        Your Best Salesperson<br>
+        <span class="grad-text">Never Sleeps</span>—<br>
+        and Lives on WhatsApp.
+      </h1>
+
+      <p style="font-size:clamp(16px,2.2vw,20px);color:var(--text-secondary);max-width:640px;margin:0 auto 48px;line-height:1.7">
+        Meet <strong style="color:white">Sam</strong>—your AI Business Development Manager. It reads your brochures, learns your pricing, qualifies every lead, and closes deals on WhatsApp while you sleep. For less than your morning coffee.
+      </p>
+
+      <div class="flex flex-wrap gap-4 justify-center mb-16">
+        <a href="#deploy" class="btn-wa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Deploy Sam Free
+        </a>
+        <a href="#demo" class="btn-ghost">Watch the Demo →</a>
+      </div>
+
+      <!-- Stats row -->
+      <div class="flex flex-wrap justify-center gap-8 md:gap-16">
+        <div class="text-center">
+          <div class="stat-num grad-text">168h</div>
+          <div style="font-size:13px;color:var(--text-dim);margin-top:4px">Active per week</div>
+        </div>
+        <div style="width:1px;background:var(--border)" class="hidden md:block"></div>
+        <div class="text-center">
+          <div class="stat-num grad-green">$9</div>
+          <div style="font-size:13px;color:var(--text-dim);margin-top:4px">Per month</div>
+        </div>
+        <div style="width:1px;background:var(--border)" class="hidden md:block"></div>
+        <div class="text-center">
+          <div class="stat-num" style="background:linear-gradient(135deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">40+</div>
+          <div style="font-size:13px;color:var(--text-dim);margin-top:4px">Languages spoken</div>
+        </div>
+        <div style="width:1px;background:var(--border)" class="hidden md:block"></div>
+        <div class="text-center">
+          <div class="stat-num" style="background:linear-gradient(135deg,#f9a8d4,#ec4899);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">5min</div>
+          <div style="font-size:13px;color:var(--text-dim);margin-top:4px">To deploy</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center mt-20">
+      <div class="scroll-down"></div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     KNOWLEDGE SECTION
+════════════════════════════════════════════════════ -->
+<section id="knowledge" style="padding:120px 0">
+  <div class="section-inner">
+    <div class="text-center mb-16 reveal">
+      <div class="badge mb-6" style="margin:0 auto 24px">The Knowledge Edge</div>
+      <h2 style="font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.03em;margin-bottom:20px">
+        Give Sam a <span class="grad-text">PhD</span> in<br>Your Business. In Minutes.
+      </h2>
+      <p style="font-size:18px;color:var(--text-secondary);max-width:540px;margin:0 auto">
+        Upload your brochures, price lists, FAQs, and product guides. Sam reads everything and becomes the world's most knowledgeable expert on <em>your</em> specific business.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+
+      <!-- Left: Upload UI mockup -->
+      <div class="reveal reveal-delay-1">
+        <div class="glass" style="border-radius:20px;padding:28px;max-width:460px;margin:0 auto">
+          <div class="flex items-center gap-3 mb-6">
+            <div style="width:10px;height:10px;border-radius:50%;background:#ef4444"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#22c55e"></div>
+            <span style="font-size:13px;color:var(--text-dim);margin-left:8px">sam.ai / knowledge-base</span>
+          </div>
+
+          <div class="upload-zone mb-6">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);margin:0 auto 12px;display:flex;align-items:center;justify-content:center">
+              <i data-lucide="upload-cloud" style="width:22px;height:22px;color:var(--indigo-bright)"></i>
+            </div>
+            <div style="font-weight:600;margin-bottom:4px">Drop files or paste a URL</div>
+            <div style="font-size:13px;color:var(--text-dim)">PDF, DOCX, Google Drive, Website link</div>
+          </div>
+
+          <!-- Uploaded docs list -->
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.15)">
+              <i data-lucide="file-text" style="width:16px;height:16px;color:var(--green);flex-shrink:0"></i>
+              <span style="font-size:13px;flex:1">Product_Catalogue_2025.pdf</span>
+              <span style="font-size:11px;color:var(--green);font-weight:600">✓ Learned</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.15)">
+              <i data-lucide="link" style="width:16px;height:16px;color:var(--green);flex-shrink:0"></i>
+              <span style="font-size:13px;flex:1">yourwebsite.com/pricing</span>
+              <span style="font-size:11px;color:var(--green);font-weight:600">✓ Learned</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.15)">
+              <i data-lucide="file-text" style="width:16px;height:16px;color:var(--green);flex-shrink:0"></i>
+              <span style="font-size:13px;flex:1">FAQ_Customer_Support.docx</span>
+              <span style="font-size:11px;color:var(--green);font-weight:600">✓ Learned</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(99,102,241,0.06);border:1px dashed rgba(99,102,241,0.3)">
+              <i data-lucide="loader" style="width:16px;height:16px;color:var(--indigo-bright);flex-shrink:0;animation:spin 1s linear infinite"></i>
+              <span style="font-size:13px;flex:1;color:var(--text-secondary)">Sales_Scripts_Q1.pdf</span>
+              <span style="font-size:11px;color:var(--indigo-bright);font-weight:600">Processing…</span>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding:12px 16px;border-radius:10px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15)">
+            <div style="font-size:12px;color:var(--text-dim);margin-bottom:4px">KNOWLEDGE BASE STATUS</div>
+            <div style="font-size:13px;font-weight:600">3 sources active · 1,284 facts indexed · <span style="color:var(--green)">Ready</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: How RAG works -->
+      <div class="reveal reveal-delay-2" style="display:flex;flex-direction:column;gap:24px">
+        <h3 style="font-size:24px;font-weight:700;margin-bottom:8px">How Sam Learns Your Business</h3>
+
+        <div class="check-item">
+          <div class="step-num">1</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px">Upload Your Docs</div>
+            <div style="font-size:14px;color:var(--text-secondary)">Drop in PDFs, Word docs, URLs, or connect Google Drive. Sam ingests everything—price lists, T&Cs, product specs, the lot.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="step-num">2</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px">RAG-Powered Understanding</div>
+            <div style="font-size:14px;color:var(--text-secondary)">Our Retrieval-Augmented Generation engine indexes every sentence so Sam can retrieve hyper-specific answers in milliseconds—not vague AI waffle.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="step-num">3</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px">Sam Answers Like an Expert</div>
+            <div style="font-size:14px;color:var(--text-secondary)">Ask "Do you offer the 200ml bottle in matte finish under $50?" and Sam answers with the right SKU, the price, and a buy-now link. Every time.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="step-num">4</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px">Always Up to Date</div>
+            <div style="font-size:14px;color:var(--text-secondary)">Update a price? Re-upload. Sam re-learns in seconds. No retraining. No expensive fine-tuning. No waiting.</div>
+          </div>
+        </div>
+
+        <!-- Floating pills -->
+        <div class="flex flex-wrap gap-3 mt-4">
+          <div class="k-pill"><i data-lucide="file-text" style="width:14px;height:14px"></i> Pricing PDFs</div>
+          <div class="k-pill"><i data-lucide="globe" style="width:14px;height:14px"></i> Website Pages</div>
+          <div class="k-pill"><i data-lucide="message-square" style="width:14px;height:14px"></i> FAQs & Scripts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     DEMO / WHATSAPP CHAT
+════════════════════════════════════════════════════ -->
+<section id="demo" style="padding:120px 0;background:rgba(99,102,241,0.02)">
+  <div class="section-inner">
+    <div class="text-center mb-16 reveal">
+      <div class="badge mb-6" style="margin:0 auto 24px">Live Demo</div>
+      <h2 style="font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.03em;margin-bottom:20px">
+        Watch Sam <span class="grad-text">Sell</span> in Real Time
+      </h2>
+      <p style="font-size:18px;color:var(--text-secondary);max-width:540px;margin:0 auto">
+        A real prospect. A complex question. Sam doesn't fumble—it qualifies, informs, and closes.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+
+      <!-- WhatsApp Phone mockup -->
+      <div class="reveal reveal-delay-1 flex justify-center">
+        <div class="wa-phone">
+          <!-- Phone top bar -->
+          <div style="background:#1f2c34;height:10px;display:flex;align-items:center;justify-content:center">
+            <div style="width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15)"></div>
+          </div>
+          <div class="wa-header">
+            <div class="wa-avatar">S</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:14px;color:#e9edef">Sam · Business Agent</div>
+              <div class="wa-online"><span class="wa-online-dot"></span>&nbsp;Online · Typing...</div>
+            </div>
+            <i data-lucide="video" style="width:18px;height:18px;color:#8696a0"></i>
+            <i data-lucide="phone" style="width:18px;height:18px;color:#8696a0;margin-left:16px"></i>
+          </div>
+
+          <!-- Dynamic chat body — populated by JS -->
+          <div class="wa-body" id="chatBody">
+            <div class="wa-date" id="chatDate" style="opacity:0">Today, 2:47 PM</div>
+            <!-- Typing indicator (reusable) -->
+            <div class="typing-bubble" id="typingIndicator">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+
+          <!-- Input bar -->
+          <div style="background:#1f2c34;padding:10px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,0.05)">
+            <div style="flex:1;background:#2a3942;border-radius:20px;padding:8px 16px;font-size:13px;color:#8696a0">Type a message</div>
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--green-wa);display:flex;align-items:center;justify-content:center">
+              <i data-lucide="mic" style="width:16px;height:16px;color:white"></i>
+            </div>
+          </div>
+
+          <!-- Replay / Start -->
+          <div style="background:#0d1117;padding:10px 16px 14px;display:flex;justify-content:center">
+            <button class="replay-btn" id="replayBtn" onclick="startChat()" style="display:none">
+              <i data-lucide="refresh-cw" style="width:13px;height:13px"></i> Replay conversation
+            </button>
+            <button class="replay-btn" id="startBtn" onclick="if(!chatStarted){chatStarted=true;startChat();}this.style.display='none'">
+              <i data-lucide="play" style="width:13px;height:13px"></i> Start demo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Callout cards -->
+      <div class="reveal reveal-delay-2" style="display:flex;flex-direction:column;gap:16px">
+        <h3 style="font-size:22px;font-weight:700;margin-bottom:8px">What just happened?</h3>
+
+        <div class="glass glass-hover" style="border-radius:16px;padding:20px 24px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div class="feat-icon"><i data-lucide="brain" style="width:22px;height:22px;color:var(--indigo-bright)"></i></div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Multi-question Agentic Reasoning</div>
+              <div style="font-size:14px;color:var(--text-secondary)">Sara asked 3 questions in one message. Sam parsed all three, retrieved specific answers from the product catalogue, and responded in a single coherent reply.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass glass-hover" style="border-radius:16px;padding:20px 24px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div class="feat-icon" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.2)"><i data-lucide="target" style="width:22px;height:22px;color:var(--green)"></i></div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Lead Qualification + Upsell</div>
+              <div style="font-size:14px;color:var(--text-secondary)">Sam detected buying intent, surfaced the Bundle promotion (not asked!), and collected Sara's name and payment preference—all without human input.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass glass-hover" style="border-radius:16px;padding:20px 24px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div class="feat-icon" style="background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.2)"><i data-lucide="zap" style="width:22px;height:22px;color:#fbbf24"></i></div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Checkout Link in Seconds</div>
+              <div style="font-size:14px;color:var(--text-secondary)">Sam generated a personalised checkout link with the right SKU, applied the offer, and created urgency with a 15-min reservation timer. Total: 3 minutes to a warm, ready-to-pay lead.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass glass-hover" style="border-radius:16px;padding:20px 24px">
+          <div style="display:flex;align-items:flex-start;gap:14px">
+            <div class="feat-icon" style="background:rgba(34,211,238,0.12);border-color:rgba(34,211,238,0.2)"><i data-lucide="clock" style="width:22px;height:22px;color:var(--cyan)"></i></div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">It Was 2:47am Your Time</div>
+              <div style="font-size:14px;color:var(--text-secondary)">You were asleep. Your human BDM was asleep. Sam was not. Sara's AED 378 order didn't wait until morning.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     FEATURES
+════════════════════════════════════════════════════ -->
+<section id="features" style="padding:120px 0">
+  <div class="section-inner">
+    <div class="text-center mb-16 reveal">
+      <div class="badge mb-6" style="margin:0 auto 24px">Feature Set</div>
+      <h2 style="font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.03em;margin-bottom:20px">
+        Built to Sell.<br><span class="grad-text">Not Just to Chat.</span>
+      </h2>
+      <p style="font-size:18px;color:var(--text-secondary);max-width:500px;margin:0 auto">
+        Every feature is designed with one goal: converting a stranger into a paying customer.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <div class="glass glass-hover reveal reveal-delay-1" style="border-radius:20px;padding:28px">
+        <div class="feat-icon mb-4"><i data-lucide="cpu" style="width:22px;height:22px;color:var(--indigo-bright)"></i></div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Agentic Reasoning</h3>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">Sam doesn't just pattern-match—it <em>reasons</em>. It understands context, detects intent, and makes multi-step decisions the way a seasoned salesperson would.</p>
+      </div>
+
+      <div class="glass glass-hover reveal reveal-delay-2" style="border-radius:20px;padding:28px">
+        <div class="feat-icon mb-4" style="background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.2)"><i data-lucide="filter" style="width:22px;height:22px;color:var(--green)"></i></div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Smart Lead Qualification</h3>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">Sam asks the right questions, scores leads by intent and budget, and only escalates hot prospects to your team. Cold leads? Sam nurtures them automatically.</p>
+      </div>
+
+      <div class="glass glass-hover reveal reveal-delay-3" style="border-radius:20px;padding:28px">
+        <div class="feat-icon mb-4" style="background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.2)"><i data-lucide="globe-2" style="width:22px;height:22px;color:#fbbf24"></i></div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">40+ Languages</h3>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">Sam automatically detects and matches the customer's language. Sell in Arabic, Mandarin, Spanish, or Swahili without hiring a single extra person.</p>
+      </div>
+
+      <div class="glass glass-hover reveal reveal-delay-1" style="border-radius:20px;padding:28px">
+        <div class="feat-icon mb-4" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.2)"><i data-lucide="user-check" style="width:22px;height:22px;color:#f87171"></i></div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Human-in-the-Loop</h3>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">High-value deals or angry customers? Sam recognises when to step aside. One tap and a human agent takes over the conversation seamlessly—with full context.</p>
+      </div>
+
+      <div class="glass glass-hover reveal reveal-delay-2" style="border-radius:20px;padding:28px">
+        <div class="feat-icon mb-4" style="background:rgba(34,211,238,0.12);border-color:rgba(34,211,238,0.2)"><i data-lucide="bar-chart-2" style="width:22px;height:22px;color:var(--cyan)"></i></div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Live Analytics Dashboard</h3>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">See every conversation, conversion rate, top objections, and hot topics in real time. Know exactly what your customers ask and what's driving revenue.</p>
+      </div>
+
+      <div class="glass glass-hover reveal reveal-delay-3" style="border-radius:20px;padding:28px">
+        <div class="feat-icon mb-4" style="background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.2)"><i data-lucide="refresh-cw" style="width:22px;height:22px;color:var(--violet)"></i></div>
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Always-On Follow-Up</h3>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.7">Sam sends automated follow-ups to leads who didn't convert—timed perfectly, never spammy. Most businesses recover 20–35% of "lost" leads this way.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     COMPARISON / PRICING
+════════════════════════════════════════════════════ -->
+<section id="pricing" style="padding:120px 0;background:rgba(99,102,241,0.02)">
+  <div class="section-inner">
+    <div class="text-center mb-16 reveal">
+      <div class="badge mb-6" style="margin:0 auto 24px">The Maths Are Embarrassing</div>
+      <h2 style="font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.03em;margin-bottom:20px">
+        Human BDM vs. <span class="grad-text">Sam</span>
+      </h2>
+      <p style="font-size:18px;color:var(--text-secondary);max-width:500px;margin:0 auto">
+        We're not saying replace your entire team. We're saying stop paying $4,000/mo for someone who sleeps.
+      </p>
+    </div>
+
+    <!-- Comparison Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+
+      <!-- Human BDM -->
+      <div class="plan-card plan-card-human reveal reveal-delay-1">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px">
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center">
+            <i data-lucide="user" style="width:22px;height:22px;color:var(--text-secondary)"></i>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:18px">Human BDM</div>
+            <div style="font-size:13px;color:var(--text-dim)">Traditional hire</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:24px">
+          <div style="font-size:52px;font-weight:800;font-family:'Bebas Neue',sans-serif;color:#f87171;line-height:1">$4,000<span style="font-size:22px;color:var(--text-dim)">/mo</span></div>
+          <div style="font-size:13px;color:var(--text-dim);margin-top:4px">+ benefits, equipment, sick days</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="check-item">
+            <div style="width:20px;height:20px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center"><i data-lucide="x" style="width:16px;height:16px;color:#f87171"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)"><strong style="color:var(--text-primary)">40 hours/week</strong> — unavailable nights, weekends, holidays</div>
+          </div>
+          <div class="check-item">
+            <div style="width:20px;height:20px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center"><i data-lucide="x" style="width:16px;height:16px;color:#f87171"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)">Handles <strong style="color:var(--text-primary)">1 conversation at a time</strong></div>
+          </div>
+          <div class="check-item">
+            <div style="width:20px;height:20px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center"><i data-lucide="x" style="width:16px;height:16px;color:#f87171"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)">Inconsistent answers depending on <strong style="color:var(--text-primary)">mood and training</strong></div>
+          </div>
+          <div class="check-item">
+            <div style="width:20px;height:20px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center"><i data-lucide="x" style="width:16px;height:16px;color:#f87171"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)">Needs <strong style="color:var(--text-primary)">months of onboarding</strong> to know the products</div>
+          </div>
+          <div class="check-item">
+            <div style="width:20px;height:20px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center"><i data-lucide="x" style="width:16px;height:16px;color:#f87171"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)">Speaks <strong style="color:var(--text-primary)">1–2 languages</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sam -->
+      <div class="plan-card plan-card-sam reveal reveal-delay-2" style="position:relative">
+        <div style="position:absolute;top:-14px;right:24px;background:linear-gradient(135deg,var(--indigo),var(--violet));color:white;font-family:'Clash Display',sans-serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 16px;border-radius:100px">Most Popular</div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px">
+          <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-weight:700;font-size:20px;color:white">S</div>
+          <div>
+            <div style="font-weight:700;font-size:18px">Sam, AI BDM</div>
+            <div style="font-size:13px;color:var(--indigo-bright)">Agentic · WhatsApp-native</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:24px">
+          <div style="font-size:52px;font-weight:800;font-family:'Bebas Neue',sans-serif;line-height:1" class="grad-green">$9<span style="font-size:22px;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim)">/mo</span></div>
+          <div style="font-size:13px;color:var(--text-dim);margin-top:4px">Flat rate. No surprises. No sick days.</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="check-item">
+            <div class="check-icon"><i data-lucide="check" style="width:12px;height:12px;color:var(--green)"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)"><strong style="color:var(--text-primary)">168 hours/week</strong> — active every minute of every day</div>
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><i data-lucide="check" style="width:12px;height:12px;color:var(--green)"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)">Handles <strong style="color:var(--text-primary)">unlimited simultaneous conversations</strong></div>
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><i data-lucide="check" style="width:12px;height:12px;color:var(--green)"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)"><strong style="color:var(--text-primary)">100% consistent answers</strong> based on your approved content</div>
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><i data-lucide="check" style="width:12px;height:12px;color:var(--green)"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)"><strong style="color:var(--text-primary)">Fully trained in 5 minutes</strong> — just upload your docs</div>
+          </div>
+          <div class="check-item">
+            <div class="check-icon"><i data-lucide="check" style="width:12px;height:12px;color:var(--green)"></i></div>
+            <div style="font-size:14px;color:var(--text-secondary)">Fluent in <strong style="color:var(--text-primary)">40+ languages</strong> out of the box</div>
+          </div>
+        </div>
+
+        <a href="#deploy" class="btn-wa" style="width:100%;justify-content:center;margin-top:32px">
+          Start Free — No Credit Card
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom comparison table -->
+    <div class="glass reveal" style="border-radius:20px;overflow:hidden">
+      <!-- Header row -->
+      <div class="comp-row" style="background:rgba(255,255,255,0.04)">
+        <div class="comp-cell" style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)">Metric</div>
+        <div class="comp-cell" style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)">Human BDM</div>
+        <div class="comp-cell comp-winner" style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo-bright)">Sam AI ✦</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell" style="font-weight:500">Monthly Cost</div>
+        <div class="comp-cell comp-loser">$4,000–$8,000</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">$9</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell" style="font-weight:500">Hours Active</div>
+        <div class="comp-cell comp-loser">40 hrs/week</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">168 hrs/week</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell" style="font-weight:500">Response Time</div>
+        <div class="comp-cell comp-loser">Minutes–Hours</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">Under 3 seconds</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell" style="font-weight:500">Simultaneous Chats</div>
+        <div class="comp-cell comp-loser">1</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">Unlimited</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell" style="font-weight:500">Languages</div>
+        <div class="comp-cell comp-loser">1–2</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">40+</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell" style="font-weight:500">Sick Days / Holidays</div>
+        <div class="comp-cell comp-loser">Yes (you pay anyway)</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">Never</div>
+      </div>
+      <div class="comp-row" style="border-bottom:none">
+        <div class="comp-cell" style="font-weight:500">Time to Deploy</div>
+        <div class="comp-cell comp-loser">4–8 weeks</div>
+        <div class="comp-cell comp-winner" style="color:var(--green);font-weight:700">5 minutes</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     DEPLOY CTA
+════════════════════════════════════════════════════ -->
+<section id="deploy" style="padding:140px 0;position:relative;overflow:hidden">
+  <div class="cta-glow"></div>
+  <div class="section-inner" style="position:relative;z-index:1">
+    <div class="text-center reveal">
+      <div class="badge mb-8" style="margin:0 auto 32px">
+        <i data-lucide="rocket" style="width:14px;height:14px"></i>
+        Deploy in 5 Minutes
+      </div>
+
+      <h2 style="font-size:clamp(36px,6vw,72px);font-weight:800;letter-spacing:-.03em;margin-bottom:24px;line-height:1.05">
+        Every Minute You Wait,<br>
+        <span class="grad-text">a Lead Goes Cold.</span>
+      </h2>
+
+      <p style="font-size:clamp(16px,2vw,20px);color:var(--text-secondary);max-width:560px;margin:0 auto 56px;line-height:1.7">
+        Your competitors are already deploying AI agents. Sam is the difference between being available <em>when</em> the customer is ready—and being available <em>if</em> it's during business hours.
+      </p>
+
+      <!-- Steps -->
+      <div class="flex flex-col md:flex-row gap-4 justify-center items-center mb-12">
+        <div class="glass" style="border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:12px;min-width:200px">
+          <div class="step-num">1</div>
+          <span style="font-size:14px;font-weight:500">Create free account</span>
+        </div>
+        <div style="color:var(--text-dim)" class="hidden md:block">→</div>
+        <div class="glass" style="border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:12px;min-width:200px">
+          <div class="step-num">2</div>
+          <span style="font-size:14px;font-weight:500">Upload your docs</span>
+        </div>
+        <div style="color:var(--text-dim)" class="hidden md:block">→</div>
+        <div class="glass" style="border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:12px;min-width:200px">
+          <div class="step-num">3</div>
+          <span style="font-size:14px;font-weight:500">Connect WhatsApp</span>
+        </div>
+        <div style="color:var(--text-dim)" class="hidden md:block">→</div>
+        <div style="border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:12px;min-width:200px;background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.25)">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--green-wa);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i data-lucide="check" style="width:18px;height:18px;color:white"></i>
+          </div>
+          <span style="font-size:14px;font-weight:600;color:var(--green)">Sam is live!</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="#" class="btn-wa" style="font-size:17px;padding:16px 40px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Deploy Sam Free — 14 Days on Us
+        </a>
+        <a href="#demo" class="btn-ghost" style="font-size:17px;padding:16px 32px">Book a Live Demo →</a>
+      </div>
+
+      <p style="font-size:13px;color:var(--text-dim);margin-top:20px">No credit card required · Cancel any time · Setup in &lt;5 minutes</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════ -->
+<footer>
+  <div class="nav-logo" style="font-size:26px;margin-bottom:12px">sam.</div>
+  <p style="margin-bottom:8px">The AI Business Development Manager that lives on WhatsApp.</p>
+  <p>© 2025 Sam AI · Made for businesses that can't afford to miss a sale.</p>
+</footer>
+
+<style>
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+
+<script>
+  // ── Init Lucide Icons
+  lucide.createIcons();
+
+  // ── Scroll reveal — only activate animations if IntersectionObserver
+  //    fires correctly in this environment (fails silently in some iframes)
+  const reveals = document.querySelectorAll('.reveal');
+
+  // Use a sentinel element at the top of the page to test if IO fires
+  const sentinel = document.createElement('div');
+  sentinel.style.cssText = 'position:absolute;top:80px;left:0;width:1px;height:1px;';
+  document.body.appendChild(sentinel);
+
+  let ioWorking = false;
+  const testIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !ioWorking) {
+        ioWorking = true;
+        // IO works — enable scroll animations
+        document.body.classList.add('js-ready');
+        // Observe all reveal elements
+        const io = new IntersectionObserver((revealEntries) => {
+          revealEntries.forEach(re => {
+            if (re.isIntersecting) { re.target.classList.add('visible'); io.unobserve(re.target); }
+          });
+        }, { threshold: 0.1 });
+        reveals.forEach(el => io.observe(el));
+        testIO.disconnect();
+      }
+    });
+  }, { threshold: 0 });
+  testIO.observe(sentinel);
+
+  // Fallback: if IO never fires within 500ms, leave sections visible (no js-ready class)
+  setTimeout(() => {
+    if (!ioWorking) { sentinel.remove(); }
+  }, 500);
+
+  // ── Nav background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 60
+      ? 'rgba(5,5,16,0.92)'
+      : 'rgba(5,5,16,0.7)';
+  });
+
+  // ════════════════════════════════════════
+  // DYNAMIC WHATSAPP CHAT ENGINE
+  // ════════════════════════════════════════
+  const chatMessages = [
+    {
+      type: 'in',
+      html: `Hi! I saw your ad. Do you have the ProGlow Serum in the 50ml size? And does it work for sensitive skin? How long does delivery take to Dubai? 🤔`,
+      time: '2:47 PM',
+      typingDelay: 1200
+    },
+    {
+      type: 'out',
+      html: `Hi! 👋 Great choice—the ProGlow Serum is one of our best sellers. Let me answer each question:`,
+      time: '2:47 PM ✓✓',
+      typingDelay: 1800
+    },
+    {
+      type: 'out',
+      html: `✅ <strong>50ml ProGlow Serum</strong> — Yes, fully in stock (SKU: PG-50-CLR). <em>AED 189</em> incl. VAT.<br><br>🌿 <strong>Sensitive skin?</strong> Absolutely — dermatologist-tested, fragrance-free, 4.9★ from 2,300+ customers.<br><br>📦 <strong>Dubai delivery:</strong> 1–2 business days. Free shipping (your order qualifies!)`,
+      time: '2:47 PM ✓✓',
+      typingDelay: 2200
+    },
+    {
+      type: 'in',
+      html: `Wow that's super helpful! Can I get 2 bottles? And do you have any bundles?`,
+      time: '2:49 PM',
+      typingDelay: 1400
+    },
+    {
+      type: 'out',
+      html: `Love it! 🎉 We have a <strong>Buy 2 Get 1 Free</strong> bundle this week — <strong>3 × 50ml for AED 378</strong> (saves you AED 189!).<br><br>Want me to reserve it? I just need your name and payment method. 💳`,
+      time: '2:49 PM ✓✓',
+      typingDelay: 1900
+    },
+    {
+      type: 'in',
+      html: `Yes please! My name is Sara. Credit card.`,
+      time: '2:50 PM',
+      typingDelay: 1000
+    },
+    {
+      type: 'out',
+      html: `Perfect, Sara! 🎊 Here's your secure checkout link:<br><br>👉 <span style="color:#25D366;text-decoration:underline">shop.yourstore.com/sara-order-7742</span><br><br>Bundle reserved for 15 mins. I'm here 24/7 if you need anything! 😊`,
+      time: '2:50 PM ✓✓',
+      typingDelay: 2000,
+      special: true
+    }
+  ];
+
+  let chatRunning = false;
+  let chatStarted = false;
+
+  function scrollChatToBottom() {
+    const body = document.getElementById('chatBody');
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function showTyping() {
+    const t = document.getElementById('typingIndicator');
+    t.style.display = 'flex';
+    requestAnimationFrame(() => { requestAnimationFrame(() => { t.classList.add('visible'); }); });
+    // Move typing indicator to bottom
+    const body = document.getElementById('chatBody');
+    body.appendChild(t);
+    scrollChatToBottom();
+  }
+
+  function hideTyping() {
+    const t = document.getElementById('typingIndicator');
+    t.classList.remove('visible');
+    setTimeout(() => { t.style.display = 'none'; }, 250);
+  }
+
+  function addBubble(msg) {
+    const body = document.getElementById('chatBody');
+    const typing = document.getElementById('typingIndicator');
+
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (msg.type === 'in' ? 'bubble-in' : 'bubble-out');
+    if (msg.special) {
+      div.style.cssText = 'background:linear-gradient(135deg,rgba(37,211,102,0.15),rgba(18,140,126,0.25));border:1px solid rgba(37,211,102,0.3);';
+    }
+    div.innerHTML = msg.html + `<span class="bubble-time">${msg.time}</span>`;
+    // Insert before typing indicator
+    body.insertBefore(div, typing);
+
+    requestAnimationFrame(() => { requestAnimationFrame(() => { div.classList.add('visible'); }); });
+    scrollChatToBottom();
+  }
+
+  async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function startChat() {
+    if (chatRunning) return;
+    chatRunning = true;
+
+    // Reset
+    const body = document.getElementById('chatBody');
+    // Remove old bubbles (keep date + typing)
+    const oldBubbles = body.querySelectorAll('.bubble');
+    oldBubbles.forEach(b => b.remove());
+
+    const dateEl = document.getElementById('chatDate');
+    dateEl.style.opacity = '0';
+    document.getElementById('replayBtn').style.display = 'none';
+
+    await sleep(300);
+
+    // Show date
+    dateEl.style.transition = 'opacity .4s';
+    dateEl.style.opacity = '1';
+
+    await sleep(600);
+
+    for (const msg of chatMessages) {
+      // Show typing for Sam's replies
+      if (msg.type === 'out') {
+        showTyping();
+        await sleep(msg.typingDelay);
+        hideTyping();
+        await sleep(300);
+      } else {
+        await sleep(msg.typingDelay * 0.5);
+      }
+      addBubble(msg);
+      await sleep(msg.type === 'in' ? 600 : 800);
+    }
+
+    // Re-init lucide for any new icons
+    lucide.createIcons();
+
+    await sleep(800);
+    const replayBtn = document.getElementById('replayBtn');
+    replayBtn.style.display = 'flex';
+    lucide.createIcons();
+    chatRunning = false;
+  }
+
+  // ── Chat trigger: scroll-based on real pages, auto-start in iframe/artifact previews
+  const demoSection = document.getElementById('demo');
+
+  const isEmbedded = (() => {
+    try { return window.self !== window.top; } catch(e) { return true; }
+  })();
+
+  if (isEmbedded) {
+    // Artifact/iframe preview: start automatically, hide manual start button
+    setTimeout(() => {
+      const sb = document.getElementById('startBtn');
+      if (sb) sb.style.display = 'none';
+      startChat();
+    }, 1200);
+  } else {
+    // Real deployed page: scroll-triggered
+    const chatObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && !chatStarted) {
+          chatStarted = true;
+          setTimeout(startChat, 400);
+          chatObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.01, rootMargin: '200px 0px 200px 0px' });
+    chatObserver.observe(demoSection);
+
+    // Safety fallback
+    setTimeout(() => {
+      if (!chatStarted) {
+        const rect = demoSection.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 300) {
+          chatStarted = true;
+          startChat();
+        }
+      }
+    }, 2000);
+  }
+</script>
+</body>
+</html>
